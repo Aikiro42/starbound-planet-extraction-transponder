@@ -33,7 +33,7 @@ function init()
   self.pingSoundTime = 10
   self.pingSoundTimer = 10
 
-  self.spawnExtractionTimer = 3
+  self.spawnExtractionTimer = 1
 
 end
 
@@ -44,8 +44,9 @@ function update(dt)
   if self.spawnExtractionTimer > 0 then
     self.spawnExtractionTimer = self.spawnExtractionTimer - dt
     if self.spawnExtractionTimer <= 0 then
-      table.insert(self.extractionPoints, mcontroller.position())
+      -- table.insert(self.extractionPoints, mcontroller.position())
       activeItem.setScriptedAnimationParameter("extractionPoints", self.extractionPoints)
+      activeItem.setScriptedAnimationParameter("extractionDistance", self.extractionDistance)
     end
   end
   
@@ -58,8 +59,9 @@ function update(dt)
   end
 
   local nearest = getNearestExtractionPoint()
+  activeItem.setScriptedAnimationParameter("nearestExtraction", nearest)
 
-  world.debugLine(mcontroller.position(), nearest, (isNearExtractionPoint(nearest) and "yellow" or "cyan"))
+  -- world.debugLine(mcontroller.position(), nearest, (isNearExtractionPoint(nearest) and "yellow" or "cyan"))
   
 
   updatePingSoundTime()
@@ -89,6 +91,10 @@ function update(dt)
 
     end
   end
+end
+
+function uninit()
+  activeItem.setScriptedAnimationParameter("extractionPoints", {nil})
 end
 
 function updatePingSoundTime()
