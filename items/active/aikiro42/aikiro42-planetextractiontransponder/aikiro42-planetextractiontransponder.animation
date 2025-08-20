@@ -1,0 +1,21 @@
+{
+  "animatedParts" : {
+    "parts" : {
+      "teleporter" : {
+        "properties" : {
+          "centered" : true,
+          "offset" : [0.0, 0.0],
+          "image" : "/items/active/aikiro42/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponder.png"
+        }
+      }
+    }
+  },
+  
+  "sounds": {
+    "ping": ["/sfx/interface/sniper_mark_pitch1.ogg"],
+    "closePing": ["/sfx/interface/sniper_mark_pitch3.ogg"],
+    "startExtract": ["/sfx/interface/ship_confirm1.ogg"],
+    "error": ["/sfx/interface/clickon_error.ogg"],
+    "beep": ["/sfx/interface/scan.ogg"]
+  }
+}

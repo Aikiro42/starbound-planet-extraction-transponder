@@ -1,8 +1,0 @@
-{
-  "input": [
-    { "item": "teleportercore", "count": 1 },
-    { "item": "corefragmentore", "count": 15 }
-  ],
-  "output": { "item": "emergencyteleporter", "count": 1 },
-  "groups": [ "teleshop" ]
-}

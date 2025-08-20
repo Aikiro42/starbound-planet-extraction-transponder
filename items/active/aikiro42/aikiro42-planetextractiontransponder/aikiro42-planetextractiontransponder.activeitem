@@ -1,0 +1,29 @@
+{
+
+  "itemName": "aikiro42-planetextractiontransponder",
+  "level": 1,
+  "price": 4200,
+  "maxStack": 1,
+  "rarity": "Essential",
+  "shortdescription": "P.E.T.",
+  "description": "A Planet Extraction Transponder. Can be activated when near the designated extraction point.",
+  "category" : "tool",
+  "twoHanded": true,
+  
+  "itemTags": [],
+
+  "inventoryIcon": "aikiro42-planetextractiontransponder.png",
+  "animation": "aikiro42-planetextractiontransponder.animation",
+
+  "animationScripts": ["/items/active/aikiro42/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponderanimation.lua"],
+  "scripts": ["aikiro42-planetextractiontransponder.lua"],
+
+    
+  // "primaryAbilityType": "aikiro42extractionability",
+  // "builder" : "/items/buildscripts/buildunrandweapon.lua"
+
+  "extractionTime": 5,
+  "extractionDistance": 10,
+  "extractionPointCount": 3
+
+}
