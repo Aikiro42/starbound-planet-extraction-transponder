@@ -1,0 +1,17 @@
+{
+  "itemName": "emergencyteleporter",
+  "level": 1,
+  "price": 2000,
+  "rarity": "Legendary",
+  "description": "A one-way ticket out of wherever you happen to be at the moment.",
+  "shortdescription": "Emergency Teleporter",
+  "twoHanded": true,
+  "maxStack": 1,
+  "itemTags": [],
+
+  "inventoryIcon": "emergencyteleporter.png",
+  "animation": "emergencyteleporter.animation",
+  "animationParts": { "teleporter": "emergencyteleporter.png" },
+
+  "scripts": ["emergencyteleporter.lua"]
+}
