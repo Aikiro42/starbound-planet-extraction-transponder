@@ -9,6 +9,8 @@ function update(dt)
   localAnimator.clearDrawables()
   localAnimator.clearLightSources()
 
+  -- extraction coordinates
+
   local extAreaDistance = animationConfig.animationParameter("extractionDistance", 0)
   local extractionPoints = animationConfig.animationParameter("extractionPoints", {})
   local nearestExtraction = animationConfig.animationParameter("nearestExtraction", nil)
@@ -30,7 +32,7 @@ function update(dt)
 
 
       localAnimator.addDrawable({
-        image="/items/active/aikiro42/aikiro42-planetextractiontransponder/aikiro42-pet-compass-arrow.png"
+        image="/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-pet-compass-arrow.png"
         .. (isNearest and "?fade=FFAA00=1" or ""),
         position=arrowPos,
         rotation=arrowAngle,

@@ -15,7 +15,7 @@
   "inventoryIcon": "aikiro42-planetextractiontransponder.png",
   "animation": "aikiro42-planetextractiontransponder.animation",
 
-  "animationScripts": ["/items/active/aikiro42/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponderanimation.lua"],
+  "animationScripts": ["/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponderanimation.lua"],
   "scripts": ["aikiro42-planetextractiontransponder.lua"],
 
     

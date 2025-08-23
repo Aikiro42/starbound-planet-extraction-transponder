@@ -86,7 +86,7 @@ function update(dt)
       end
       
       if self.extractionCountdown <= 0 then
-        player.warp("OwnShip", "beam")
+        -- player.warp("OwnShip", "beam")
       end
 
     end
@@ -103,6 +103,11 @@ function updatePingSoundTime()
 end
 
 function activate(fireMode, shiftHeld)
+  if fireMode == "primary" then
+    sb.logInfo("primary")
+  else
+    sb.logInfo("alt")
+  end
   -- if the player is within X blocks of an extraction point,
   if isNearExtractionPoint() and self.extractionCountdown < 0 then
     animator.playSound("startExtract")
@@ -156,10 +161,4 @@ function getNearestExtractionPoint()
     end
   end
   return nearest
-end
-
-function renderCompass()
-end
-
-function renderExtractionArea(pos)
 end
