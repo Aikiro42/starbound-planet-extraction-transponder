@@ -6,7 +6,7 @@
           "centered" : true,
           "offset" : [0.25, 0.125],
           "fullbright": true,
-          "zIndex": 1,
+          "zLevel": 1,
           "image" : "/items/active/unsorted/aikiro42-exittool/aikiro42-exittool-fullbright.png"
         }
       },
@@ -15,7 +15,7 @@
         "properties" : {
           "centered" : true,
           "offset" : [0.25, 0.125],
-          "zIndex": -99,
+          "zLevel": 0,
           "image" : "/items/active/unsorted/aikiro42-exittool/aikiro42-exittool.png"
         }
       }
