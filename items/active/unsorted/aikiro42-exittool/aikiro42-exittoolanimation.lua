@@ -50,7 +50,7 @@ function update(dt)
 
       -- arrow
       localAnimator.addDrawable({
-        image="/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-pet-compass-arrow.png"
+        image="/items/active/unsorted/aikiro42-exittool/aikiro42-exittool-arrow.png"
         .. "?fade=FFAA00=1",
         position=arrowPos,
         rotation=arrowAngle,

@@ -1,6 +1,6 @@
 {
 
-  "itemName": "aikiro42-planetextractiontransponder",
+  "itemName": "aikiro42-exittool",
   "level": 1,
   "price": 4200,
   "maxStack": 1,
@@ -12,11 +12,11 @@
   
   "itemTags": [],
 
-  "inventoryIcon": "aikiro42-planetextractiontransponder.png",
-  "animation": "aikiro42-planetextractiontransponder.animation",
+  "inventoryIcon": "aikiro42-exittool.png",
+  "animation": "aikiro42-exittool.animation",
 
-  "animationScripts": ["/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponderanimation.lua"],
-  "scripts": ["aikiro42-planetextractiontransponder.lua"],
+  "animationScripts": ["/items/active/unsorted/aikiro42-exittool/aikiro42-exittoolanimation.lua"],
+  "scripts": ["aikiro42-exittool.lua"],
 
     
   // "primaryAbilityType": "aikiro42extractionability",

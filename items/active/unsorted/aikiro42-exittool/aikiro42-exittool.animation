@@ -1,13 +1,25 @@
 {
   "animatedParts" : {
     "parts" : {
-      "teleporter" : {
+      "exittoolFullbright" : {
         "properties" : {
           "centered" : true,
-          "offset" : [0.0, 0.0],
-          "image" : "/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-planetextractiontransponder.png"
+          "offset" : [0.25, 0.125],
+          "fullbright": true,
+          "zIndex": 1,
+          "image" : "/items/active/unsorted/aikiro42-exittool/aikiro42-exittool-fullbright.png"
+        }
+      },
+
+      "exittool" : {
+        "properties" : {
+          "centered" : true,
+          "offset" : [0.25, 0.125],
+          "zIndex": 0,
+          "image" : "/items/active/unsorted/aikiro42-exittool/aikiro42-exittool.png"
         }
       }
+
     }
   },
   
