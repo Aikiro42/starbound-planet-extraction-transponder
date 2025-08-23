@@ -3,6 +3,8 @@
 require "/scripts/vec2.lua"
 
 function init()
+  self.pulseTimer = 0
+  self.pulseTime = 0.5
 end
 
 function update(dt)
@@ -11,40 +13,57 @@ function update(dt)
 
   -- extraction coordinates
 
-  local extAreaDistance = animationConfig.animationParameter("extractionDistance", 0)
-  local extractionPoints = animationConfig.animationParameter("extractionPoints", {})
-  local nearestExtraction = animationConfig.animationParameter("nearestExtraction", nil)
+  -- from activeitem
+  local activeDistance = animationConfig.animationParameter("activeDistance", 0)
+  local extractionPoint = animationConfig.animationParameter("extractionPoint")
+  local extractionCountdown = animationConfig.animationParameter("extractionCountdown", -1)
   local playerPos = activeItemAnimation.ownerPosition()
-  
-  for _, extractionPoint in ipairs(extractionPoints) do
 
-    local extDistance = world.distance(extractionPoint, playerPos)
-    local extMag = vec2.mag(extDistance)
+  -- constants
+  local compassDistance = 5.5
+  local distanceTextOffset = -1
+  local distanceTextSize = 0.5
 
-    if extMag > extAreaDistance + 5.5 then
+  local circleRenderDistance = 50
+  local circleSegments = 16
+
+  local countdownOffset = 2
+  local countdownSize = 1
+
+  self.pulseTimer = self.pulseTimer - dt
+  if self.pulseTimer < 0 then
+    self.pulseTimer = self.pulseTime
+  end
+
+  -- extraction location ui
+  if extractionPoint then
+    local extractionVector = world.distance(extractionPoint, playerPos)
+    local extractionDistance = vec2.mag(extractionVector)
+
+    -- draw compass if farther than active distance
+    if extractionDistance > activeDistance + compassDistance then
       
-      local isNearest = (nearestExtraction and vec2.eq(extractionPoint, nearestExtraction))
+      local extractionNormal = vec2.norm(extractionVector)
+      local arrowAngle = vec2.angle(extractionNormal)
+      local arrowPos = vec2.add(playerPos, vec2.mul(extractionNormal, compassDistance))
+      local textPos = vec2.add(playerPos, vec2.mul(extractionNormal, compassDistance + distanceTextOffset))
 
-      local extNorm = vec2.norm(extDistance)
-      local arrowAngle = vec2.angle(extNorm)
-      local arrowPos = vec2.add(playerPos, vec2.mul(extNorm, isNearest and 5.5 or 3))
-      local textPos = vec2.add(playerPos, vec2.mul(extNorm, isNearest and 4.5 or 2))
-
-
+      -- arrow
       localAnimator.addDrawable({
         image="/items/active/unsorted/aikiro42-planetextractiontransponder/aikiro42-pet-compass-arrow.png"
-        .. (isNearest and "?fade=FFAA00=1" or ""),
+        .. "?fade=FFAA00=1",
         position=arrowPos,
         rotation=arrowAngle,
         fullbright=true,
         centered=true
       }, "Overlay")
 
+      -- magnitude text
       localAnimator.spawnParticle({
         type = "text",
-        text= "^shadow;" .. math.ceil(extMag),
-        color = isNearest and {255,170,0} or "white",
-        size = isNearest and 0.5 or 0.3,
+        text= "^shadow;" .. math.ceil(extractionDistance),
+        color = {255,170,0},
+        size = distanceTextSize,
         fullbright = true,
         flippable = false,
         layer = "front"
@@ -52,26 +71,67 @@ function update(dt)
 
     end
 
-  end
+    if extractionDistance < circleRenderDistance then
+      -- draw circle around extraction point
+      local segment = 2 * math.pi / circleSegments
+      for i=1,circleSegments do
+        local theta_i = (i-1) * segment
+        local theta_o = i * segment
+        local areaLine = {
+          vec2.add({math.cos(theta_i)*activeDistance, math.sin(theta_i)*activeDistance}, extractionPoint),
+          vec2.add({math.cos(theta_o)*activeDistance, math.sin(theta_o)*activeDistance}, extractionPoint)
+        }
+        localAnimator.addDrawable({
+          line = areaLine,
+          width = 0.5,
+          fullbright = true,
+          color = "#FFAA0077"
+        }, "Overlay")
+      end
 
-  local circleSegments = 16
-
-  if nearestExtraction then
-    for i=1,circleSegments do
-      local theta_i = (i-1)*2*math.pi/circleSegments
-      local theta_o = i*2*math.pi/circleSegments
-      local areaLine = {
-        vec2.add({math.cos(theta_i)*extAreaDistance, math.sin(theta_i)*extAreaDistance}, nearestExtraction),
-        vec2.add({math.cos(theta_o)*extAreaDistance, math.sin(theta_o)*extAreaDistance}, nearestExtraction)
-      }
-      localAnimator.addDrawable({
-        line = areaLine,
-        width = 1,
-        fullbright = true,
-        color = "#FFAA0077"
-      }, "Overlay")
     end
-  end
 
+    local extractTextPos = vec2.add(playerPos, {0, countdownOffset})
+
+    -- extraction countdown ui
+    if extractionCountdown > 0 then
+
+      -- magnitude text
+      localAnimator.spawnParticle({
+        type = "text",
+        text= "^shadow;" .. "Extracting...",
+        color = {170,255,0,255},
+        size = 0.5,
+        fullbright = true,
+        flippable = false,
+        layer = "front"
+      }, vec2.add(extractTextPos, {0, countdownSize + 0.5}))
+
+      localAnimator.spawnParticle({
+        type = "text",
+        text= "^shadow;" .. string.format("%.2f", extractionCountdown),
+        color = {170,255,0,255},
+        size = countdownSize,
+        fullbright = true,
+        flippable = false,
+        layer = "front"
+      }, extractTextPos)
+
+    elseif extractionDistance < activeDistance then
+      
+      localAnimator.spawnParticle({
+        type = "text",
+        text= "^shadow;" .. "Can extract!",
+        color = {170,255,0, math.floor(255 * self.pulseTimer/self.pulseTime)},
+        size = 0.5,
+        fullbright = true,
+        flippable = false,
+        layer = "front"
+      }, extractTextPos)
+
+    end
+
+
+  end
 
 end

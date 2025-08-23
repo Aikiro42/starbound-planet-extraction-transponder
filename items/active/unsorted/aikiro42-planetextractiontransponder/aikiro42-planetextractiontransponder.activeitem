@@ -23,7 +23,12 @@
   // "builder" : "/items/buildscripts/buildunrandweapon.lua"
 
   "extractionTime": 5,
-  "extractionDistance": 10,
+  "activeDistance": 10,
+
+  "extractionPointParameters": {
+    "distance": [100, 300]  // generate extraction point between 100 to 500 blocks away
+  },
+
   "extractionPointCount": 3
 
 }

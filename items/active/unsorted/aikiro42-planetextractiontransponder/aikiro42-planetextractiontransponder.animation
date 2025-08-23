@@ -14,6 +14,7 @@
   "sounds": {
     "ping": ["/sfx/interface/sniper_mark_pitch1.ogg"],
     "closePing": ["/sfx/interface/sniper_mark_pitch3.ogg"],
+    "genExtract": ["/sfx/interface/relocator_scanning.ogg"],
     "startExtract": ["/sfx/interface/ship_confirm1.ogg"],
     "error": ["/sfx/interface/clickon_error.ogg"],
     "beep": ["/sfx/interface/scan.ogg"]

@@ -1,92 +1,90 @@
 ---@diagnostic disable: undefined-global, lowercase-global
+
+require "/scripts/vec2.lua"
+require "/scripts/util.lua"
+
 function init()
-  -- if player is on a planet/on the same planet,
-  -- save a random number of planet coordinates (extractionPoint) into its state
-  self.extractionCountdown = -1
+
+  self.__debug__ = false
+
+  -- Obtain config parameters
   self.extractionTime = config.getParameter("extractionTime", 10)
-  self.extractionDistance = config.getParameter("extractionDistance", 10)
-  self.extractionPointCount = config.getParameter("extractionPointCount", 3)
+  self.activeDistance = config.getParameter("activeDistance", 10)
+  self.extractionPointParameters = config.getParameter("extractionPointParameters", {
+    distance = {100, 300}
+  })
 
-  self.worldID = config.getParameter("worldID", -1)
-  self.extractionPoints = config.getParameter("extractionPoints", {nil})
+  -- Obtain instance values
+  self.worldID = config.getParameter("worldID")
+  self.extractionPoint = config.getParameter("extractionPoint")
 
-  if self.worldID == -1 and world.type() ~= "unknown" then
+  -- Clear saved worldID if in unknown planet
+  -- Clear extraction point oly if in different planet
+  if world.type() == "unknown" then
+    self.worldID = nil
+    self.extractionPoint = nil
+  elseif player.worldId() ~= self.worldID then
     self.worldID = player.worldId()
-    self.extractionPoints = {nil}
-
-    for _=1, self.extractionPointCount do
-      table.insert(self.extractionPoints, generateExtractionPoint())
-    end
-    
-  elseif world.type() == "unknown" then
-    self.worldID = -1
+    self.extractionPoint = nil
   end
-  
+
   activeItem.setInstanceValue("worldID", self.worldID)
-  activeItem.setInstanceValue("extractionPoints", self.extractionPoints)
+  activeItem.setInstanceValue("extractionPoint", self.extractionPoint)
 
   sb.logInfo("Spawn Position: " .. sb.printJson(mcontroller.position(), 1))
-  sb.logInfo("Extraction Points: " .. sb.printJson(self.extractionPoints, 1))
+  sb.logInfo("Extraction Point: " .. sb.printJson(self.extractionPoint, 1))
   
-  self.prevSecond = -1
 
+  -- Set constant animation variables
+  activeItem.setScriptedAnimationParameter("activeDistance", self.activeDistance)
+
+  -- Set other animation variables
+  activeItem.setScriptedAnimationParameter("extractionPoint", self.extractionPoint)
+
+  -- Global Variables
+  self.prevSecond = -1
+  self.extractionCountdown = -1
   self.pingSoundTime = 10
   self.pingSoundTimer = 10
 
-  self.spawnExtractionTimer = 1
-
 end
 
-function update(dt)
+function update(dt)  
 
-  if self.worldID == -1 then return end
 
-  if self.spawnExtractionTimer > 0 then
-    self.spawnExtractionTimer = self.spawnExtractionTimer - dt
-    if self.spawnExtractionTimer <= 0 then
-      -- table.insert(self.extractionPoints, mcontroller.position())
-      activeItem.setScriptedAnimationParameter("extractionPoints", self.extractionPoints)
-      activeItem.setScriptedAnimationParameter("extractionDistance", self.extractionDistance)
+  if self.extractionPoint then
+    
+    -- world.debugLine(mcontroller.position(), self.extractionPoint, isNearExtractionPoint() and "green" or "red")
+    
+    -- play ping sound
+    updatePingSoundTime()
+    self.pingSoundTimer = math.min(self.pingSoundTime, self.pingSoundTimer - dt)
+    if self.pingSoundTimer <= 0 then
+      animator.playSound(isNearExtractionPoint() and "closePing" or "ping")
+      self.pingSoundTimer = self.pingSoundTime
     end
-  end
-  
 
-  -- draw the arrows leading to each extraction point
-  -- if the player is within X units of an extraction point,
-  -- draw the extraction point area
-  for _, extractionPoint in ipairs(self.extractionPoints) do
-    world.debugLine(mcontroller.position(), extractionPoint, "magenta")
   end
 
-  local nearest = getNearestExtractionPoint()
-  activeItem.setScriptedAnimationParameter("nearestExtraction", nearest)
 
-  -- world.debugLine(mcontroller.position(), nearest, (isNearExtractionPoint(nearest) and "yellow" or "cyan"))
-  
-
-  updatePingSoundTime()
-  self.pingSoundTimer = math.min(self.pingSoundTime, self.pingSoundTimer - dt)
-  if self.pingSoundTimer <= 0 then
-    animator.playSound(isNearExtractionPoint() and "closePing" or "ping")
-    self.pingSoundTimer = self.pingSoundTime
-  end
-
-  -- extraction logic
+  -- while extracting,
   if self.extractionCountdown >= 0 then
     
-    if not isNearExtractionPoint() then  -- cancel extraction
+    -- cancel extraction if player leaves extraction zone
+    if not isNearExtractionPoint() then
       self.extractionCountdown = -1
+      activeItem.setScriptedAnimationParameter("extractionCountdown", self.extractionCountdown)
       animator.playSound("error")
-    else  -- countdown while near extraction point
+    else  -- countdown while near extraction zone
       self.extractionCountdown = self.extractionCountdown - dt
-      
+      activeItem.setScriptedAnimationParameter("extractionCountdown", self.extractionCountdown)
       if self.prevSecond > self.extractionCountdown then
         self.prevSecond = math.floor(self.extractionCountdown)
         animator.playSound("beep")
       end
-      
+      -- escape the planet!
       if self.extractionCountdown <= 0 then
-        -- player.warp("OwnShip", "beam")
+        player.warp("OwnShip", "beam")
       end
 
     end
@@ -98,67 +96,77 @@ function uninit()
 end
 
 function updatePingSoundTime()
-  local nearestMag = world.magnitude(mcontroller.position(), getNearestExtractionPoint())
-  self.pingSoundTime = math.max(0.1, 0.01 * nearestMag)
+  local nearestMag = world.magnitude(mcontroller.position(), self.extractionPoint)
+  self.pingSoundTime = math.max(0.1, 0.01 * math.max(nearestMag, self.activeDistance))
 end
 
 function activate(fireMode, shiftHeld)
-  if fireMode == "primary" then
-    sb.logInfo("primary")
-  else
-    sb.logInfo("alt")
-  end
-  -- if the player is within X blocks of an extraction point,
-  if isNearExtractionPoint() and self.extractionCountdown < 0 then
-    animator.playSound("startExtract")
-    self.extractionCountdown = self.extractionTime
-    self.prevSecond = math.floor(self.extractionCountdown)
+  -- can only activate if not currently extracting
+  if self.extractionCountdown < 0 then
+    if fireMode == "primary" then
+      -- if the player is within X blocks of an extraction point,
+      if isNearExtractionPoint() then
+        animator.playSound("startExtract")
+        self.extractionCountdown = self.extractionTime
+        self.prevSecond = math.floor(self.extractionCountdown)
+      else
+        animator.playSound("error")
+      end
+    elseif fireMode == "alt" then
+      if world.type() ~= "unknown" then
+        animator.playSound("genExtract")
+        self.worldID = player.worldId()
+        self.extractionPoint = generateExtractionPoint()
+        activeItem.setInstanceValue("extractionPoint", self.worldID)
+        activeItem.setInstanceValue("extractionPoint", self.extractionPoint)
+        activeItem.setScriptedAnimationParameter("extractionPoint", self.extractionPoint)
+      else
+        animator.playSound("error")
+      end
+    else
+      animator.playSound("error")
+    end
+
   else
     animator.playSound("error")
   end
+
 end
 
+--[[
+Generates an extraction point by adding a randomized vector to the player's
+current position.
+--]]
 function generateExtractionPoint()
+
+  if self.__debug__ then
+    return vec2.add(mcontroller.position(), {100, 0})
+  end
+  
   local pos = mcontroller.position()
   local worldSize = world.size()
-  local ysub = math.abs(sb.nrand(pos[2], 0))
-  local xCoord = sb.nrand(worldSize[1]/2, pos[1])
-  local yCoord = pos[2] - ysub
-  return world.xwrap({xCoord, yCoord})
+
+  -- generate extraction point
+  local randNorm = vec2.rotate({1, 0}, sb.nrand(2*math.pi, 0))
+  local extrDistRange = self.extractionPointParameters.distance[2] - self.extractionPointParameters.distance[1]
+  local randExtAdd = vec2.add(
+    vec2.mul(randNorm, self.extractionPointParameters.distance[1]),
+    vec2.mul(randNorm, math.abs(sb.nrand(extrDistRange, 0)))
+  )
+  local extraction = vec2.add(pos, randExtAdd)
+
+  -- make sure extraction point is within world range
+  extraction[2] = util.clamp(extraction[2], 0, worldSize[2])
+
+  return extraction
 end
 
-function isNearExtractionPoint(extractionPos)
-  
-  local pos = mcontroller.position()
-  
-  if extractionPos then
-    if world.magnitude(pos, extractionPos) < self.extractionDistance then
-      return true
-    else
-      return false
-    end
+--[[
+Checks if player is within the generated extraction point's activatable distance
+--]]
+function isNearExtractionPoint()
+  if not self.extractionPoint then
+    return false
   end
-
-  for _, extractionPoint in ipairs(self.extractionPoints) do
-    if world.magnitude(pos, extractionPoint) < self.extractionDistance then
-      return true
-    end
-  end
-  return false
-end
-
-function getNearestExtractionPoint()
-  
-  local pos = mcontroller.position()
-  local nearest = nil
-  local magnitude = nil
-
-  for _, extractionPoint in ipairs(self.extractionPoints) do
-    local current_magnitude = world.magnitude(pos, extractionPoint)
-    if not nearest or current_magnitude < magnitude then
-      nearest = extractionPoint
-      magnitude = current_magnitude
-    end
-  end
-  return nearest
+  return world.magnitude(mcontroller.position(), self.extractionPoint) < self.activeDistance
 end
