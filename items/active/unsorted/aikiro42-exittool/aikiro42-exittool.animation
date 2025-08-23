@@ -15,7 +15,7 @@
         "properties" : {
           "centered" : true,
           "offset" : [0.25, 0.125],
-          "zIndex": 0,
+          "zIndex": -99,
           "image" : "/items/active/unsorted/aikiro42-exittool/aikiro42-exittool.png"
         }
       }
@@ -30,5 +30,23 @@
     "startExtract": ["/sfx/interface/ship_confirm1.ogg"],
     "error": ["/sfx/interface/clickon_error.ogg"],
     "beep": ["/sfx/interface/scan.ogg"]
+  },
+
+  "lights" : {
+    "surroundLight" : {
+      "active" : true,
+      "position" : [0, 0],
+      "color" : [64, 96, 128],
+      "pointLight" : true
+    },
+    "beamLight" : {
+      "active" : true,
+      "position" : [0, 0],
+      "color" : [128, 200, 255],
+      "pointLight" : true,
+      "pointAngle": 0.0,
+      "pointBeam": 2.5
+    }
   }
+
 }

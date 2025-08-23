@@ -5,8 +5,8 @@
   "price": 4200,
   "maxStack": 1,
   "rarity": "Essential",
-  "shortdescription": "P.E.T.",
-  "description": "A Planet Extraction Transponder. Can be activated when near the designated extraction point.",
+  "shortdescription": "E.X.I.T.",
+  "description": "Extraction Interlink Terminal. Creates a handshake channel with your ship, allowing it to calculate safe coordinates for pickup.",
   "category" : "tool",
   "twoHanded": true,
   

@@ -6,7 +6,9 @@ require "/scripts/util.lua"
 function init()
 
   self.__debug__ = false
-
+  
+  activeItem.setTwoHandedGrip(false)
+  
   -- Obtain config parameters
   self.extractionTime = config.getParameter("extractionTime", 10)
   self.activeDistance = config.getParameter("activeDistance", 10)
@@ -50,6 +52,8 @@ function init()
 end
 
 function update(dt)  
+
+  updateAim()
 
 
   if self.extractionPoint then
@@ -98,6 +102,22 @@ end
 function updatePingSoundTime()
   local nearestMag = world.magnitude(mcontroller.position(), self.extractionPoint)
   self.pingSoundTime = math.max(0.1, 0.01 * math.max(nearestMag, self.activeDistance))
+end
+
+function updateAim()
+  local playerPos = mcontroller.position()
+  local aimPos = activeItem.ownerAimPosition()
+  local aimDirection = aimPos[1] < playerPos[1] and -1 or 1
+  activeItem.setFacingDirection(aimDirection)
+
+  local aimAdd = 0
+  if aimDirection == -1 then
+    aimAdd = math.pi
+  end
+
+  local aim = activeItem.aimAngle(0, aimPos) + aimAdd
+
+  activeItem.setArmAngle(aim * aimDirection)
 end
 
 function activate(fireMode, shiftHeld)
